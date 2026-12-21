@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="style.css?v={{V}}">
 <a class="skip" href="#js">Skip to the first topic</a>
 <div class="wrap">
+<p class="yg-bar"><a class="yg-back" href="https://yashgandhi.app/" aria-label="Back to yashgandhi.app"><span aria-hidden="true">←</span> yashgandhi.app</a></p>
 <header>
   <p class="eyebrow">Free guide · learn, practise, explain</p>
   <h1>Full-Stack Field Guide</h1>

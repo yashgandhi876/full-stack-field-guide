@@ -1,6 +1,6 @@
 /* Turns content/*.md into index.html. Run: node build.mjs */
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
-const V = '1', dir = new URL('./', import.meta.url), read = p => readFileSync(new URL(p, dir), 'utf8');
+const V = '2', dir = new URL('./', import.meta.url), read = p => readFileSync(new URL(p, dir), 'utf8');
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const inline = s => s.split(/(`[^`]+`)/).map(p => p[0] === '`' && p.length > 1 ? `<code>${esc(p.slice(1, -1))}</code>` : esc(p).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')).join('');
 /* comments and strings get a colour; everything else stays plain */
