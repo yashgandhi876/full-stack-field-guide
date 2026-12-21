@@ -1,0 +1,78 @@
+<!doctype html>
+<!-- Made by build.mjs from the content folder. Edit there, not here. -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Full-Stack Field Guide: JavaScript, React, Node, PHP, AWS and Zoho</title>
+<meta name="description" content="A free guide to full-stack interviews: 16 topics from JavaScript and React to Docker, AWS, payments and Zoho, with {{nq}} questions and answers and {{nlabs}} labs in your browser.">
+<meta property="og:title" content="Full-Stack Field Guide">
+<meta property="og:description" content="16 topics from JavaScript and React to Docker, AWS, payments and Zoho. {{nq}} interview questions with answers and {{nlabs}} labs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yashgandhi.app/full-stack-field-guide/">
+<meta property="og:image" content="https://yashgandhi.app/full-stack-field-guide/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Full-Stack Field Guide: learn it, practise it, explain it">
+<link rel="canonical" href="https://yashgandhi.app/full-stack-field-guide/">
+<meta name="author" content="Yash Gandhi">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f6f9">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f121a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6b5e'/%3E%3Ctext x='16' y='23' font-family='sans-serif' font-size='17' font-weight='700' text-anchor='middle' fill='white'%3EFS%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v={{V}}">
+<a class="skip" href="#js">Skip to the first topic</a>
+<div class="wrap">
+<header>
+  <p class="eyebrow">Free guide · learn, practise, explain</p>
+  <h1>Full-Stack Field Guide</h1>
+  <p class="lede">Everything a full-stack developer job asks for, from JavaScript to payments and Zoho. Each topic has short lessons, code that works, practice in your browser, and the questions interviewers really ask.</p>
+  <div class="meta"><span class="chip">{{topics}} topics</span><span class="chip">{{nq}} questions with answers</span><a class="chip" href="#lab-loop">{{nlabs}} browser labs</a><span class="chip">{{days}} study days</span><a class="chip" href="#project">1 full project</a></div>
+  <noscript><p class="note">The labs, progress and copy buttons need JavaScript. You can still read everything else.</p></noscript>
+  <div class="start">
+    <div><h3 style="margin-top:0">Starting from zero?</h3><p>Go top to bottom, one “day” of about 2–3 hours at a time. JavaScript first; it is under almost everything else. Before you run code yourself, <a href="#resources">set up your computer</a>.</p></div>
+    <div><h3 style="margin-top:0">Interview this week?</h3><p>Press “Only ★ questions”, open the topics in the job ad, then use the <a href="#interview">mock interview</a>.</p></div>
+    <div><h3 style="margin-top:0">Pick your path</h3><p><b>MERN:</b> JavaScript, React, Redux, Node, Express, MongoDB. <b>PHP:</b> JavaScript, PHP, SQL. <b>Integrations:</b> Node or PHP, Payments, Zoho.</p></div>
+  </div>
+  <div class="progress"><div class="bar" aria-hidden="true"><span id="bar"></span></div><div class="ptext" id="ptext"></div><div class="ptext" id="labtext"></div></div>
+  <div class="tools"><button id="hot" type="button" aria-pressed="false">Only ★ questions</button><button id="expand" type="button">Open all topics</button><button id="collapse" type="button">Close all</button><button id="reset" type="button">Clear my progress</button></div>
+</header>
+<nav class="weeknav" aria-label="Topics">{{nav}}</nav>
+<main>
+{{body}}
+<h2 class="section-h" id="interview">Mock interview</h2>
+<section class="lab" id="lab-mock" data-lab="mock"></section>
+</main>
+<footer id="resources">
+  <h2 class="section-h">Set up your computer</h2>
+  <p>The labs need only a browser. To run the lesson code yourself, install <a href="https://nodejs.org/" target="_blank" rel="noopener">Node.js 24 LTS</a>, <a href="https://code.visualstudio.com/" target="_blank" rel="noopener">VS Code</a>, <a href="https://git-scm.com/" target="_blank" rel="noopener">Git</a> and <a href="https://www.docker.com/products/docker-desktop/" target="_blank" rel="noopener">Docker Desktop</a>. Docker gives you MongoDB, MySQL, Redis and PHP without installing each one. Code files that use <code>import</code> need <code>"type": "module"</code> in <code>package.json</code>, or the ending <code>.mjs</code>.</p>
+  <h2 class="section-h">Where the questions come from</h2>
+  <p>In December 2026 we read public interview lists and noted which topics come back. For JavaScript, React, TypeScript, Express, PHP, MongoDB, SQL, S3, Docker and Redis, most ★ questions are on topics that appeared in two or more lists. For Redux, Node, AWS CI/CD, payments, Zoho and the project there were fewer useful lists, so there ★ also uses our own judgement and the official docs. It is a guide, not a promise: every interviewer is different. The answers are written for this page.</p>
+  <details class="topic"><summary>Question lists we read</summary><ul>
+    <li>JavaScript: <a href="https://www.simplilearn.com/tutorials/javascript-tutorial/javascript-interview-questions">Simplilearn</a>, <a href="https://dev.to/akshaykurve/30-javascript-interview-questions-for-developers-explained-simply-26mi">DEV: 30 questions</a>, <a href="https://hyring.com/jobseeker-toolkit/interview-questions/technical/javascript">Hyring</a></li>
+    <li>React and Redux: <a href="https://www.simplilearn.com/tutorials/reactjs-tutorial/reactjs-interview-questions">Simplilearn</a>, <a href="https://hyring.com/jobseeker-toolkit/interview-questions/technical/react">Hyring: React</a>, <a href="https://hyring.com/jobseeker-toolkit/interview-questions/technical/redux">Hyring: Redux</a></li>
+    <li>TypeScript: <a href="https://www.datacamp.com/blog/typescript-interview-questions">DataCamp</a>, <a href="https://hyring.com/jobseeker-toolkit/interview-questions/technical/typescript">Hyring</a></li>
+    <li>Node and Express: <a href="https://dev.to/deepakjaiswal/nodejs-developer-interview-questions-in-2026-whats-actually-being-asked-3o89">DEV: Node in 2026</a>, <a href="https://www.simplilearn.com/express-js-interview-questions-article">Simplilearn: Express</a>, <a href="https://hyring.com/jobseeker-toolkit/interview-questions/technical/express">Hyring: Express</a></li>
+    <li>PHP: <a href="https://www.simplilearn.com/php-interview-questions-article">Simplilearn</a>, <a href="https://www.hirist.com/blog/top-50-php-interview-questions-and-answers/">Hirist</a>, <a href="https://hyring.com/jobseeker-toolkit/interview-questions/technical/php">Hyring</a></li>
+    <li>SQL and MongoDB: <a href="https://www.datacamp.com/blog/top-sql-interview-questions-and-answers-for-beginners-and-intermediate-practitioners">DataCamp: SQL</a>, <a href="https://hyring.com/jobseeker-toolkit/interview-questions/technical/sql">Hyring: SQL</a>, <a href="https://www.datacamp.com/blog/mongodb-interview-questions">DataCamp: MongoDB</a>, <a href="https://hyring.com/jobseeker-toolkit/interview-questions/technical/mongodb">Hyring: MongoDB</a></li>
+    <li>Redis: <a href="https://redis.io/blog/redis-interview-questions/">Redis</a>, <a href="https://www.guru99.com/redis-interview-questions.html">Guru99</a>, <a href="https://hyring.com/jobseeker-toolkit/interview-questions/technical/redis">Hyring</a></li>
+    <li>S3, Docker and CI/CD: <a href="https://www.datacamp.com/blog/aws-s3-interview-questions">DataCamp: S3</a>, <a href="https://www.adaface.com/blog/aws-s3-interview-questions">Adaface: S3</a>, <a href="https://www.nxtwave.in/blog/articles/aws-s3-interview-questions">NxtWave: S3</a>, <a href="https://www.datacamp.com/blog/docker-interview-questions">DataCamp: Docker</a>, <a href="https://kodekloud.com/blog/docker-interview-questions/">KodeKloud: Docker</a>, <a href="https://www.datacamp.com/blog/aws-devops-interview-questions">DataCamp: AWS DevOps</a>, <a href="https://myinternships.in/aws-interview-questions/cicd-and-deployment">MyInternships: CI/CD</a></li>
+  </ul></details>
+  <details class="topic"><summary>Official docs to keep open</summary><ul>
+    <li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript">MDN: JavaScript</a> · <a href="https://www.typescriptlang.org/docs/">TypeScript</a> · <a href="https://react.dev/learn">React</a> · <a href="https://redux-toolkit.js.org/">Redux Toolkit</a></li>
+    <li><a href="https://nodejs.org/en/learn">Node.js</a> · <a href="https://expressjs.com/en/guide/migrating-5.html">Express 5 changes</a> · <a href="https://www.php.net/manual/en/">PHP manual</a></li>
+    <li><a href="https://dev.mysql.com/doc/">MySQL</a> · <a href="https://www.mongodb.com/docs/manual/">MongoDB</a> · <a href="https://redis.io/docs/latest/">Redis</a></li>
+    <li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html">Amazon S3</a> · <a href="https://docs.docker.com/">Docker</a> · <a href="https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html">CodePipeline</a> · <a href="https://docs.aws.amazon.com/codebuild/latest/userguide/build-spec-ref.html">buildspec</a></li>
+    <li><a href="https://razorpay.com/docs/webhooks/">Razorpay webhooks</a> · <a href="https://docs.stripe.com/webhooks">Stripe webhooks</a> · <a href="https://www.zoho.com/crm/developer/docs/api/v8/">Zoho CRM API v8</a> · <a href="https://www.zoho.com/books/api/v3/introduction/">Zoho Books API v3</a></li>
+  </ul></details>
+  <p class="sub" style="margin-top:32px"><b>Full-Stack Field Guide</b> by <a href="https://yashgandhi.app/">Yash Gandhi</a> · <a href="https://yashgandhi.app/java-in-8-weeks/">Java in 8 Weeks</a> · <a href="https://yashgandhi.app/kafka-field-guide/">Kafka Field Guide</a> · <a href="https://github.com/yashgandhi876/full-stack-field-guide/issues">Report a mistake</a></p>
+  <p class="sub">Your ticks, lab progress and code are saved in this browser only. “Clear my progress” clears ticks and goals but keeps the code you wrote.</p>
+  <p class="sub">Last updated December 2026 for React 19, Redux Toolkit 2, Node 24, Express 5, PHP 8.4 and TypeScript 5 and later. Not connected to Zoho, Razorpay, Stripe or AWS. The labs use <a href="labs/vendor/LICENSES.txt">open-source tools</a>.</p>
+</footer>
+</div>
+<script src="page.js?v={{V}}"></script>
+<script src="labs/data.js?v={{V}}"></script>
+<script src="labs/labs.js?v={{V}}"></script>
+</html>
