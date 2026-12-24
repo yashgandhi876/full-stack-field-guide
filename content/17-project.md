@@ -13,6 +13,7 @@
 - Dockerfile, Compose, pipeline to AWS; write the README and draw the diagram
 @topic How the parts fit
 @diagram
+Follow one order. Rhea opens the shop (CloudFront) and sees the tea list (from Redis, or MongoDB the first time). She pays with Razorpay. The webhook tells the API, which marks the order as paid in MySQL and puts a job in the queue. Rhea sees “paid” now; a worker tells Zoho a moment later.
 Every payment ends in the queue, so a slow Zoho API can never block a customer. If you only have time for half of it, build the shop, the payment and the deployment; these three get the most questions.
 @topic What to put in the README
 - What it does in two sentences, a link to the live site, and three pictures

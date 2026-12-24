@@ -6,6 +6,7 @@
 - Files, streams, buffers, `EventEmitter`
 - Errors, graceful shutdown, worker threads, cluster, debugging {lab:node}
 @topic One thread, many requests
+= Picture one waiter with many tables. The waiter takes an order, gives it to the kitchen and goes to the next table instead of standing there. That works well until somebody asks the waiter to cook (a long calculation). Then every table waits.
 Your JavaScript runs on one thread. Network work is handed to the operating system, and file, DNS and crypto work goes to a small thread pool (libuv, 4 threads by default). When a result is ready, its callback joins the queue. So Node is great at waiting for many things, and bad at long calculations.
 ```js Order inside Node (CommonJS file)
 const fs = require('node:fs');
@@ -19,6 +20,7 @@ fs.readFile(__filename, () => {
 ```
 > `nextTick` callbacks run before promise callbacks in CommonJS, and both run before the loop moves on.
 @topic Streams
+= Move water with a pipe, not with a bucket. The file flows through in small pieces and is never in memory as a whole. If the far end can't keep up, the tap is turned down.
 A stream handles data piece by piece, so a 5 GB file needs only a little memory. `pipeline` connects streams, slows the source when the target is busy (**backpressure**), and closes everything on error.
 ```js Compress a file of any size
 import { createReadStream, createWriteStream, writeFileSync } from 'node:fs';
@@ -35,6 +37,7 @@ console.log('done');
 ```
 Four kinds: readable (file read, request), writable (file write, response), duplex (socket) and transform (gzip).
 @topic Heavy work and more CPU cores
+= First ask: is the code waiting or calculating? Waiting for a database, a file or the network needs nothing special; `await` is enough. Calculating, such as resizing a picture, blocks the thread, so move it out.
 | Need | Use |
 |---|---|
 | a long calculation | `worker_threads`: threads that can share memory |
@@ -59,6 +62,7 @@ if (isMainThread) {
 }
 ```
 @topic Errors and shutdown
+= A graceful shutdown is how a shop closes: lock the door to new customers, serve the people already inside, then go home.
 Handle expected errors where they happen. For the unexpected, log, stop taking new requests, and exit; a process manager or container starts a fresh one.
 ```js Graceful shutdown
 import http from 'node:http';

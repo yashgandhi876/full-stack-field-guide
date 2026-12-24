@@ -7,6 +7,7 @@
 - Build: website form to CRM lead, with retries
 @topic How the CRM is organised
 A **module** is a table: Leads, Contacts, Accounts, Deals, or your own. A **lead** is someone who might buy. When it is qualified you **convert** it into an account (the company), a contact (the person) and maybe a deal (the possible sale).
+For example, Rhea fills in the form on your website: she is a lead. Sales calls her and she is interested, so they convert the lead. Now there is an account (Rhea Traders), a contact (Rhea) and a deal (₹50,000, proposal sent).
 | Need | Use |
 |---|---|
 | “when a deal is won, send an email” | workflow rule |
@@ -16,6 +17,7 @@ A **module** is a table: Leads, Contacts, Accounts, Deals, or your own. A **lead
 | “our app must read and write CRM data” | REST API |
 **Profiles** decide what a user can do. **Roles** decide whose records they can see.
 @topic Log in with OAuth 2.0
+= The refresh token is your ID card, kept safe at home. The access token is a one-hour visitor pass. When the pass runs out, you show the ID card and get a new one.
 1. Register the app in the Zoho API console, which gives a client id and secret.
 2. The user agrees, and you get a **grant code**. It lasts only a minute or two.
 3. Exchange it for an **access token** (one hour) and a **refresh token** (lasts until it is revoked).
@@ -55,7 +57,7 @@ export function zohoClient({ accounts, api, clientId, clientSecret, refreshToken
 ```
 Save tokens on the server only. Zoho allows about 10 new access tokens in 10 minutes for each refresh token, so reuse the token for its full hour.
 @topic Upsert: no duplicates
-**Upsert** updates the record if it finds a match and creates it if not. You can send up to 100 records in one call.
+**Upsert** updates the record if it finds a match and creates it if not. The name is update + insert. If Rhea fills in the form twice, her record is updated and there is still only one Rhea. You can send up to 100 records in one call.
 ```js crm-leads.js
 export async function saveLeads(zoho, leads) {
   const res = await zoho('/crm/v8/Leads/upsert', {
@@ -90,6 +92,7 @@ if(amount > 500000)
 	info response;
 }
 ```
+Line by line: get the deal, read its amount, and if it is above 5 lakh (500,000), create a task for a welcome call two days from now.
 @lab zoho
 @qa
 ?* What is the difference between a lead, a contact, an account and a deal?

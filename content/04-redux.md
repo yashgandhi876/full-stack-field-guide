@@ -5,11 +5,13 @@
 - Redux Toolkit: `createSlice`, `configureStore`, `useSelector`, `useDispatch` {lab:redux}
 - `createAsyncThunk`, `createSelector`, RTK Query, DevTools
 @topic The data flow
+= Think of a bank counter. You don't walk into the vault (the **store**). You fill in a slip that says what happened (an **action**), and the clerk follows fixed rules (the **reducer**) to work out the new balance. Every change leaves a slip, so you can always see how you got here.
 1. A component **dispatches** an action: a plain object like `{ type: 'cart/added', payload: item }`.
 2. The **reducer** takes the old state and the action and returns the new state.
 3. The **store** keeps it, and components that **select** the changed part render again.
 Three rules: one store, state is read-only, and changes are made by pure functions. Pure means the same input always gives the same output, with no requests, random numbers or dates inside.
 @topic Redux Toolkit
+= A **slice** is one part of the store together with its rules, such as the cart. You write the rules and Redux Toolkit makes the slips (actions) for you. A **selector** is a question to the store, such as “what is the total?”.
 Redux Toolkit is the official way to write Redux. In a slice you may write code that looks like it changes state, because Immer turns it into a safe copy.
 ```js cartSlice.js
 import { createSlice, createSelector, configureStore } from '@reduxjs/toolkit';
@@ -51,6 +53,7 @@ export function AddButton({ product }) {
 }
 ```
 @topic Async work
+= The clerk's rules can't include “phone the server and wait”. So a **thunk** makes the call and sends two slips: first “started”, then “worked” or “failed”. The page shows a spinner, then the list or an error.
 Reducers must be pure, so requests go in **middleware**. Redux Toolkit includes the thunk middleware.
 ```js A thunk with loading and error states
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';

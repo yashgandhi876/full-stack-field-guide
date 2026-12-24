@@ -6,8 +6,9 @@
 - Build: Razorpay payment to Zoho Books invoice
 @topic From quote to cash
 **Estimate** (a price offer), then **invoice** (please pay), then **customer payment** (money received), and a **credit note** if you must give some back. An invoice goes from draft to sent, then partially paid or paid, or overdue. Bills and vendor payments are the same story for what you buy.
-**GST in India:** if seller and buyer are in the same state, tax is split into CGST and SGST. For different states it is IGST. An 18% rate is 9% + 9% or 18% IGST.
+**GST in India:** if seller and buyer are in the same state, tax is split into CGST and SGST. For different states it is IGST. Take an order of ₹1,000 taxed at 18%. In the same state the invoice shows CGST ₹90 and SGST ₹90. For another state it shows IGST ₹180. The customer pays ₹1,180 either way.
 @topic Create an invoice and record the payment
+= The code does three small things: look whether the invoice is already there, make it if not, and mark it as sent. Looking first is what makes a second try harmless.
 Books uses the same OAuth as CRM. What is different: **every** request needs `organization_id`. Get it once from `GET /organizations`.
 ```js zoho-books.js
 const wait = ms => new Promise(done => setTimeout(done, ms));
@@ -64,6 +65,7 @@ export function booksApi(zoho, organizationId, pause = wait) {
 ```
 > A new invoice made through the API is a draft. Mark it as sent, or it won't count as money owed.
 @topic Connect a payment to an invoice
+= Taking the payment and doing the bookkeeping are two separate jobs. The first must be quick, because the gateway is waiting for your answer. The second may take a minute, so it goes in a queue.
 1. The payment webhook arrives. Check it, save it, and answer 200.
 2. Put a job in a queue. Don't call Zoho inside the webhook: it could be slow and the gateway would send the event again.
 3. The worker finds or creates the customer, then the invoice, then the payment.

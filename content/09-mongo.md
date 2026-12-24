@@ -6,6 +6,7 @@
 - Schema design: embed or reference; Mongoose
 - Indexes, `explain`, replica sets, sharding, transactions
 @topic Documents and queries
+= A SQL row is a line in a fixed form. A MongoDB document is a folder: everything about one order is in one place, and two folders don't have to look the same.
 A document is JSON-like data, stored as BSON, which adds types such as dates, decimals and `ObjectId`. One document can be up to 16 MB.
 ```js mongosh: everyday queries
 db.orders.insertOne({ customer: 'Rhea', city: 'Pune', total: 250, items: [{ sku: 'TEA', qty: 2 }], paid: true });
@@ -16,6 +17,7 @@ db.stats.updateOne({ _id: 'visits' }, { $inc: { count: 1 } }, { upsert: true });
 ```
 > Without `$set` you are asking to replace the document. `updateOne` refuses that; `replaceOne` does it.
 @topic Aggregation
+= It works like chaining `filter` and `map` in JavaScript. Each step takes the documents from the step before, changes them, and passes them on.
 A pipeline is a list of steps; each one passes its documents to the next. Put `$match` first so later steps handle less, and so it can use an index.
 ```js mongosh: top cities by paid sales
 db.orders.aggregate([
@@ -34,6 +36,7 @@ db.orders.aggregate([
 | `$lookup` | `LEFT JOIN` |
 | `$unwind` | one row per array item |
 @topic Embed or reference?
+= Ask one question: when I open this, do I always need that too? If yes, keep it inside (**embed**). If it is shared or keeps growing, keep it apart and store its id (**reference**).
 **Embed** what you read together and what belongs to one parent: an order's items and address. **Reference** what is shared, large or grows without end: customers, products, comments on a popular post.
 ```js models/order.js
 import mongoose from 'mongoose';
@@ -49,6 +52,7 @@ export const Order = mongoose.model('Order', orderSchema);
 ```
 Copying the item's name and price is right here: an old order must not change when the product's price does.
 @topic Scaling and safety
+= A replica set is the same data on several servers, for safety. Sharding is different data on each server, for size.
 A **replica set** is one primary for writes and secondaries with copies; if the primary fails, the others elect a new one. **Sharding** splits a collection across servers by a shard key. A good key has many values and spreads writes; an increasing date sends every write to one shard.
 A change to one document is always atomic. Changes across several documents need a transaction, which needs a replica set or sharded cluster.
 @lab mongo
