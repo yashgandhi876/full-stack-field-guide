@@ -8,6 +8,7 @@
 - PDO with prepared statements
 - Composer, autoloading, PSR standards; look at Laravel
 @topic Modern PHP in one page
+= A PHP page is a market stall that is put up for each customer and taken down again. Nothing stays on the table, so write down whatever the next request will need.
 PHP starts fresh for each request: run the script, send the answer, forget everything. Anything that must last goes in a session, cache or database.
 ```php Types, arrays and match
 <?php
@@ -33,12 +34,14 @@ echo price($total), ' ', count($pune), ' ', $orders[5]['id'] ?? 'none', "\n";   
 ```
 > `"$name"` fills in variables, `'$name'` doesn't. Join strings with a dot. Since PHP 8, `0 == "a"` is false; it used to be true.
 @topic Forms, safety and sessions
+= SQL injection and XSS have the same cause: text typed by a stranger is treated as an instruction. The cure is to keep it as plain text.
 Never trust input. The three classic attacks and their fixes:
 | Attack | What happens | Fix |
 |---|---|---|
 | SQL injection | input becomes part of the query | prepared statements |
 | XSS | input becomes HTML in the page | `htmlspecialchars` when printing |
 | CSRF | another site submits your form | a secret token in the form, `SameSite` cookies |
+Say you build a query by joining text, and someone types `' OR '1'='1` into the email box. The condition is now true for every user. With a prepared statement, the database looks for a person whose email is exactly that odd text, and finds nobody.
 ```php login.php
 <?php
 declare(strict_types=1);
@@ -75,6 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </form>
 ```
 @topic Classes, interfaces and traits
+= An interface is a job description: “can send a message”. A class does the job. A trait is a set of ready-made skills you can add to any class.
 ```php OOP the PHP 8 way
 <?php
 declare(strict_types=1);
@@ -101,6 +105,7 @@ function notify(Notifier $n, Status $s): string { // depends on the interface, n
 echo notify(new SmsNotifier('SHOP'), Status::from('paid')), "\n";
 ```
 @topic Composer and autoloading
+= If you know npm, you know Composer. `composer.json` is the `package.json`, and the `vendor` folder is the `node_modules`.
 **Composer** installs packages and writes an autoloader, so classes load when first used. With PSR-4, `App\Order\Cart` lives in `src/Order/Cart.php`.
 ```json composer.json
 {

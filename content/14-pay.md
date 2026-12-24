@@ -5,6 +5,7 @@
 - Webhooks, raw body, duplicates, idempotency, refunds {lab:pay}
 - Build a Razorpay test-mode checkout
 @topic The payment flow
+= When a customer says “I have paid”, a careful shopkeeper still looks at the bank's message. Here the browser is the customer and the webhook is the bank's message.
 1. The browser asks **your server** to pay for a cart. The server works out the amount and creates an **order** at the gateway.
 2. The browser opens the gateway's checkout with the order id. Card details go to the gateway, never to you.
 3. The browser gets a payment id and a **signature**. Your server checks the signature.
@@ -12,6 +13,7 @@
 5. Only then mark the order as paid and deliver.
 > Never take the amount from the browser; anyone can change it. And keep money as whole numbers in the smallest unit: ₹250.00 is `25000` paise. With decimals, `0.1 + 0.2` is not `0.3`.
 @topic Create the order and check the signature
+= The signature is a seal. You and the gateway share a secret. The gateway mixes the message with the secret (this mixing is called **HMAC**) and sends the result along. You do the same mixing. If your result is equal, the message is real and nobody changed it.
 ```js payments.js
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import express from 'express';
@@ -72,6 +74,7 @@ export function paymentRoutes(store) {              // store = your database fun
 ```
 `timingSafeEqual` takes the same time for every wrong guess, so an attacker can't learn the signature bit by bit.
 @topic Webhooks: three rules
+= A **webhook** is the gateway phoning you: “this payment is done”. If you don't pick up, it phones again. So you can get the same call twice, or two calls in the wrong order.
 - **Check the signature on the raw body.** If JSON is parsed and written again, spaces or order can change and the signature no longer matches.
 - **Expect duplicates.** Gateways send an event at least once. Save the event id in a column with a unique key, in the same transaction as the change.
 - **Expect any order.** `payment.captured` may come before `payment.authorized`. Never move an order from paid back to pending.
@@ -83,6 +86,7 @@ export function paymentRoutes(store) {              // store = your database fun
 | Tries again for | 24 hours | up to 3 days (live mode) |
 Also run a daily check: compare your orders with the gateway's list and fix those with no webhook.
 @topic Idempotency
+= Something is **idempotent** if doing it twice changes no more than doing it once. Pressing a lift button twice doesn't call two lifts. Charging a card twice does take the money twice, so you have to build the protection yourself.
 If a request times out, you don't know whether it worked. An **idempotency key** makes a retry safe: the server remembers the key and returns the first answer instead of charging again. Stripe takes an `Idempotency-Key` header on POST requests.
 ```sql The database is the final guard
 CREATE TABLE payment_events (

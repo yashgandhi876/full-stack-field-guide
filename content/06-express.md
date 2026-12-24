@@ -6,6 +6,7 @@
 - Login: bcrypt, JWT, protected routes, roles
 - CORS, helmet, rate limits, file upload, tests
 @topic Middleware is everything
+= A request walks past a row of desks. Each desk can read it, add something, answer it, or pass it on with `next()`. If a desk does neither, the request is stuck and the browser keeps waiting.
 A middleware is a function `(req, res, next)`. Express runs them **in the order you add them**. Each one answers, or calls `next()`. An error handler has **four** arguments and goes last.
 ```js app.js
 import express from 'express';
@@ -53,6 +54,7 @@ app.use((err, req, res, next) => {                // four arguments = error hand
 | `res.send(404)` | `res.sendStatus(404)` |
 | `req.query` can be changed | read-only, with a simpler parser |
 @topic Login with JWT
+= Login gives the user a signed pass, and every later request shows it. `requireLogin` asks “is this pass real?” and answers 401 if not. `requireRole` asks “may this person do this?” and answers 403 if not.
 ```js Check the token, then the role
 import jwt from 'jsonwebtoken';
 
@@ -73,8 +75,9 @@ export function requireLogin(req, res, next) {
 export const requireRole = role => (req, res, next) =>
   req.user.role === role ? next() : res.status(403).json({ error: 'Not allowed' });
 ```
-Store passwords only as a **bcrypt** or **argon2** hash. A JWT is signed, not encrypted: anyone can read it, so keep private data out. Use short-lived access tokens and a refresh token in an `HttpOnly` cookie.
+Never store the password itself. Store a **hash**: a fingerprint that can't be turned back into the password. Use **bcrypt** or **argon2**, which are slow on purpose, so guessing millions of passwords takes far too long. A JWT is signed, not encrypted: anyone can read it, so keep private data out. Use short-lived access tokens and a refresh token in an `HttpOnly` cookie.
 @topic Status codes and REST
+= The first digit tells the story. 2: it worked. 3: look somewhere else. 4: the caller made a mistake. 5: the server made a mistake.
 | Code | Meaning | Example |
 |---|---|---|
 | 200 / 201 / 204 | fine / created / fine, no body | GET / POST / DELETE |

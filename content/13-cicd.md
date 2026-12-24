@@ -5,6 +5,7 @@
 - `buildspec.yml`, `appspec.yml`, IAM roles, secrets {lab:cicd}
 - In-place, rolling, blue/green, canary; rollback; GitHub Actions with AWS
 @topic Who does what
+= CI/CD is a robot colleague. After every push it does what a careful person would do: install, test, build, put it online, and stop if anything looks wrong.
 **Continuous integration:** every push is built and tested. **Continuous delivery:** it is always ready to release, with a person's approval. **Continuous deployment:** it goes live without one.
 | Service | Job |
 |---|---|
@@ -15,6 +16,7 @@
 | CloudWatch | logs and alarms, which can trigger a rollback |
 | IAM | gives each step only the rights it needs |
 @topic CodeBuild: buildspec.yml
+= This file is the robot's to-do list. It runs from top to bottom: install the packages, test, log in to the image store (ECR), build the image, push it, and write a small file that tells the next step which image to use.
 ```yaml buildspec.yml
 version: 0.2
 env:
@@ -48,6 +50,7 @@ cache:
 ```
 > `post_build` runs even when `build` fails. That is why it checks `CODEBUILD_BUILD_SUCCEEDING` before pushing. Tag images with the commit id, not only `latest`, so you always know what is running. Building images also needs “privileged mode” switched on in the CodeBuild project.
 @topic CodeDeploy: appspec.yml
+= The parcel has arrived at the server. This file says where to put things and which script to run before and after. `ValidateService` matters most: it asks the new version “are you alive?”.
 For EC2, `appspec.yml` says where files go and which scripts run at each step.
 ```yaml appspec.yml
 version: 0.0
@@ -71,14 +74,20 @@ hooks:
 ```
 Order on the server: ApplicationStop, DownloadBundle, BeforeInstall, Install, AfterInstall, ApplicationStart, ValidateService. If a script fails, the deployment fails and can roll back.
 @topic Ways to release
+= **Rolling:** repaint the shop one room at a time. **Blue/green:** build a new shop next door, then move the sign. **Canary:** let a few customers into the new shop first.
 | Way | How | Rollback |
 |---|---|---|
 | In-place / rolling | replace servers a few at a time | deploy the old version again: slower |
 | Blue/green | start a full new set, then switch traffic | switch back: fast |
 | Canary | send 10% first, watch, then the rest | stop and send traffic back |
-**Database changes** are the hard part, because old and new code run together for a while. Add the new column first, release code that uses it, and remove the old column in a later release.
+**Database changes** are the hard part, because old and new code run together for a while. So change the database in small steps. To rename `name` to `full_name`:
+1. Add the new column `full_name`.
+2. Release code that writes to both columns, and copy the old values over.
+3. Release code that uses only `full_name`.
+4. Remove `name` in a later release.
+At every step you can still go back one version.
 @topic GitHub Actions with AWS
-Many teams use GitHub Actions to build and AWS to run. Use OpenID Connect, so no long-lived AWS key is stored in GitHub.
+Many teams use GitHub Actions to build and AWS to run. Use OpenID Connect, so no long-lived AWS key is stored in GitHub. GitHub shows AWS a short signed note that says “I am the deploy job of this repository”. AWS checks it and hands out keys that soon stop working.
 ```yaml .github/workflows/deploy.yml
 name: deploy
 on:

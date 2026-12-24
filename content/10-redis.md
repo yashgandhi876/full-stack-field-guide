@@ -4,6 +4,7 @@
 - Strings, hashes, lists, sets, sorted sets, expiry {lab:redis}
 - Cache-aside, invalidation, stampede, eviction, persistence, locks {lab:cache}
 @topic Data types and what they are for
+= Your database is the storeroom. Redis is the small table next to you: there is less space, but everything is within reach.
 | Type | Commands | Use |
 |---|---|---|
 | String | `SET`, `GET`, `INCR` | cached JSON, counters |
@@ -20,8 +21,10 @@ INCR visits:2026-12-21
 ZADD scores 250 Rhea 90 Amit
 ZRANGE scores 0 9 REV WITHSCORES
 ```
+The first line saves the product under the name `product:7` and forgets it after 300 seconds (`EX 300`). `TTL` tells you how many seconds are left. `INCR` adds one to a counter, and `ZADD` keeps a list sorted by score.
 @topic Cache-aside
 Look in the cache. If it is there (a **hit**), use it. If not (a **miss**), read the database, save the result with an expiry, and return it. When the data changes, update the database first, then **delete** the key.
+An example: a product is read 1,000 times a minute and kept for five minutes. The database answers once, and Redis answers the other 4,999 reads.
 ```js cache.js
 export async function cached(redis, key, seconds, load) {
   try {
@@ -47,16 +50,18 @@ export async function updatePrice(db, redis, id, price) {
 ```
 > Why delete instead of writing the new value? Two updates at once could leave the older value in the cache. Deleting is simpler and safer.
 @topic When caches go wrong
+= The first three problems are the same accident. For a moment the cache can't help, and everybody runs to the database at once.
 | Problem | What happens | Fix |
 |---|---|---|
 | Stampede | a popular key expires and everyone hits the database | one request reloads behind a lock; refresh early |
-| Penetration | many requests for ids that don't exist | cache “not found” briefly; Bloom filter |
+| Penetration | many requests for ids that don't exist | cache “not found” briefly; a Bloom filter, a small list that can say “surely not there” |
 | Avalanche | many keys expire together | add a random amount to each expiry |
 | Stale data | the cache shows an old value | delete on write, short expiry |
 When memory is full, Redis follows `maxmemory-policy`. The default, `noeviction`, refuses writes. For a cache choose `allkeys-lru` or `allkeys-lfu`.
 @topic Keeping data and locking
+= RDB is a photo taken now and then. AOF is a diary of every change. A lock is a “busy” sign on a door.
 **RDB** saves a snapshot now and then: small and quick to load, but you lose the latest writes. **AOF** logs each write: with `everysec` you lose about one second at most. Many use both.
-A simple lock: `SET lock:order:7 <random> NX PX 5000`. `NX` means only if it doesn't exist, `PX` makes it expire if you crash. Release it only if the value is still yours, with a small Lua script.
+A simple lock: `SET lock:order:7 <random> NX PX 5000`. `NX` means only if it doesn't exist, `PX` makes it expire if you crash. So if a worker crashes, its sign falls off by itself after 5 seconds. The random text proves the sign is yours: take it down only if the text still matches, with a small Lua script.
 @lab redis
 @lab cache
 @qa
