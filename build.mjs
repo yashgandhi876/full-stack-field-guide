@@ -1,6 +1,6 @@
 /* Turns content/*.md into index.html. Run: node build.mjs */
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
-const V = '3', dir = new URL('./', import.meta.url), read = p => readFileSync(new URL(p, dir), 'utf8');
+const V = '4', dir = new URL('./', import.meta.url), read = p => readFileSync(new URL(p, dir), 'utf8');
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const inline = s => s.split(/(`[^`]+`)/).map(p => p[0] === '`' && p.length > 1 ? `<code>${esc(p.slice(1, -1))}</code>` : esc(p).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')).join('');
 /* comments and strings get a colour; everything else stays plain */
@@ -17,7 +17,7 @@ export function blocks(text) { const out = [], L = text.split('\n'); let i = 0; 
     else if ((m = l.match(/^\?(\*?) (.*)$/))) { const a = []; while (L[++i] !== undefined && L[i] && !/^[?@]/.test(L[i])) a.push(L[i]); out.push({ k: 'q', hot: !!m[1], q: m[2], a: a.join(' ') }); }
     else { if (l.trim()) out.push({ k: 'p', text: l }); i++; } } return out; }
 
-const DIAGRAM = `<div class="flow" role="img" aria-label="The browser loads the React app from CloudFront and S3 and calls the Express API. The API uses Redis, MongoDB, MySQL and Razorpay. Paid orders go through a queue to a worker, which writes to Zoho CRM and Zoho Books."><div><b>Browser</b><span>React, Redux</span></div><i>→</i><div><b>CloudFront + S3</b><span>files, pictures</span></div><i>→</i><div><b>Express API</b><span>Docker on AWS</span></div><i>→</i><div><b>Data</b><span>Redis · MongoDB · MySQL</span></div></div><div class="flow" aria-hidden="true"><div><b>Razorpay</b><span>webhook</span></div><i>→</i><div><b>Express API</b><span>check and save</span></div><i>→</i><div><b>Queue</b><span>Redis</span></div><i>→</i><div><b>Worker</b><span>Zoho CRM · Zoho Books</span></div></div>`;
+const DIAGRAM = `<div class="flow" role="img" aria-label="The browser loads the React app from CloudFront and S3 and calls the Express API. The API uses Redis, MongoDB, MySQL and Razorpay. Paid orders go through a queue to a worker, which sends the receipt and updates the stock."><div><b>Browser</b><span>React, Redux</span></div><i>→</i><div><b>CloudFront + S3</b><span>files, pictures</span></div><i>→</i><div><b>Express API</b><span>Docker on AWS</span></div><i>→</i><div><b>Data</b><span>Redis · MongoDB · MySQL</span></div></div><div class="flow" aria-hidden="true"><div><b>Razorpay</b><span>webhook</span></div><i>→</i><div><b>Express API</b><span>check and save</span></div><i>→</i><div><b>Queue</b><span>Redis</span></div><i>→</i><div><b>Worker</b><span>receipt · stock</span></div></div>`;
 export const modules = readdirSync(new URL('content/', dir)).filter(f => /^\d.*\.md$/.test(f)).sort().map(f => ({ file: f, blocks: blocks(read('content/' + f)) }));
 let nq = 0, nhot = 0, days = 0, labs = [];
 const names = {};
@@ -41,9 +41,9 @@ const html = modules.map(({ file, blocks: B }) => { let id, name, sub, len, o = 
   close(); return `<details class="week" id="${id}" data-mod="${id}" data-name="${esc(name)}"><summary><span class="wk">${esc(len)}</span><span class="wtitle"><span role="heading" aria-level="2">${esc(name)}</span><small>${esc(sub)}</small></span><span class="wcount" data-count>0/${d}<span class="chev">›</span></span></summary><div class="wbody">${o}</div></details>`; });
 labs.push('mock');
 const group = (title, sub, ids) => `<h2 class="section-h">${title}</h2><p class="sub">${sub}</p>` + ids.map(x => html[modules.findIndex(m => m.blocks[0].text.startsWith(x + ' '))]).join('\n');
-const body = [group('Frontend', 'What the user sees.', ['js', 'ts', 'react', 'redux']), group('Backend', 'Two ways to write the server.', ['node', 'express', 'php']), group('Data', 'Where everything is kept.', ['sql', 'mongo', 'redis']), group('Cloud and delivery', 'How it gets online and stays there.', ['s3', 'docker', 'cicd']), group('Business tools', 'Payments, customers and invoices.', ['pay', 'zcrm', 'zbooks']), group('Put it together', 'One project that shows it all.', ['project'])].join('\n');
-const nav = ['js', 'ts', 'react', 'redux', 'node', 'express', 'php', 'sql', 'mongo', 'redis', 's3', 'docker', 'cicd', 'pay', 'zcrm', 'zbooks', 'project'].map(i => `<a href="#${i}">${esc({ js: 'JavaScript', ts: 'TypeScript', express: 'Express', redis: 'Redis', s3: 'S3', cicd: 'CI/CD', pay: 'Payments', project: 'Project' }[i] ?? names[i])}</a>`).join('') + '<a href="#interview">Mock interview</a>';
-const fill = { V, body, nav, nq, nhot, days, nlabs: labs.length, topics: 16 };
+const body = [group('Frontend', 'What the user sees.', ['js', 'ts', 'react', 'redux']), group('Backend', 'Two ways to write the server.', ['node', 'express', 'php']), group('Data', 'Where everything is kept.', ['sql', 'mongo', 'redis']), group('Cloud and delivery', 'How it gets online and stays there.', ['s3', 'docker', 'cicd']), group('Business tools', 'Taking money safely.', ['pay']), group('Put it together', 'One project that shows it all.', ['project'])].join('\n');
+const nav = ['js', 'ts', 'react', 'redux', 'node', 'express', 'php', 'sql', 'mongo', 'redis', 's3', 'docker', 'cicd', 'pay', 'project'].map(i => `<a href="#${i}">${esc({ js: 'JavaScript', ts: 'TypeScript', express: 'Express', redis: 'Redis', s3: 'S3', cicd: 'CI/CD', pay: 'Payments', project: 'Project' }[i] ?? names[i])}</a>`).join('') + '<a href="#interview">Mock interview</a>';
+const fill = { V, body, nav, nq, nhot, days, nlabs: labs.length, topics: 14 };
 if (new Set(labs).size !== labs.length) throw new Error('lab used twice');
 writeFileSync(new URL('index.html', dir), read('content/page.template').replace(/\{\{(\w+)\}\}/g, (_, k) => { if (!(k in fill)) throw new Error('no value for ' + k); return fill[k]; }));
 console.log(fill.nq, 'questions,', fill.nhot, 'starred,', days, 'days,', labs.length, 'labs');

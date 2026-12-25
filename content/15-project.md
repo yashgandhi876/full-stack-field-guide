@@ -9,12 +9,12 @@
 - Redis cache for the product list; rate limit on login
 - Product pictures: presigned uploads to a private S3 bucket
 - Razorpay test mode: order, signature, webhook
-- After payment: contact in Zoho CRM, invoice in Zoho Books, through a queue
+- After payment: receipt email and PDF, sent by a worker through a queue
 - Dockerfile, Compose, pipeline to AWS; write the README and draw the diagram
 @topic How the parts fit
 @diagram
-Follow one order. Rhea opens the shop (CloudFront) and sees the tea list (from Redis, or MongoDB the first time). She pays with Razorpay. The webhook tells the API, which marks the order as paid in MySQL and puts a job in the queue. Rhea sees “paid” now; a worker tells Zoho a moment later.
-Every payment ends in the queue, so a slow Zoho API can never block a customer. If you only have time for half of it, build the shop, the payment and the deployment; these three get the most questions.
+Follow one order. Rhea opens the shop (CloudFront) and sees the tea list (from Redis, or MongoDB the first time). She pays with Razorpay. The webhook tells the API, which marks the order as paid in MySQL and puts a job in the queue. Rhea sees “paid” now; a worker sends her the receipt a moment later.
+Every payment ends in the queue, so a slow email service can never block a customer. If you only have time for half of it, build the shop, the payment and the deployment; these three get the most questions.
 @topic What to put in the README
 - What it does in two sentences, a link to the live site, and three pictures
 - The diagram, and one line about why you chose each part
@@ -31,8 +31,8 @@ CloudFront serves the files and pictures. The API reads the list from Redis, so 
 Reduce the stock with one conditional update: `UPDATE products SET stock = stock - 1 WHERE id = ? AND stock > 0`. If no row changed, it is sold out. Do it in the same transaction as the order.
 ?* Why did you use both SQL and MongoDB?
 Orders and payments need strict relations and transactions, so SQL. Products have different attributes for each category, so documents fit well. Say honestly that one database would also be enough for a small shop.
-?* Zoho is down for an hour. What does the customer notice?
-Nothing. The payment is saved and the job waits in the queue. The worker tries again with longer waits, and jobs that keep failing go to a list that alerts us.
+?* The email service is down for an hour. What does the customer notice?
+Only that the receipt comes late. The payment is saved and the job waits in the queue. The worker tries again with longer waits, and jobs that keep failing go to a list that alerts us.
 ? How do you know the site is healthy?
 A `/health` route for the load balancer, logs with a request id, error and speed alarms in CloudWatch, and an alert when failed jobs pile up.
 ? What would you change if you did it again?
