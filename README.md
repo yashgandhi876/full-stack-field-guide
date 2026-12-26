@@ -1,5 +1,9 @@
 # Full-Stack Field Guide
 
+**Retired on 26 December 2026.** Its topics now have a guide each on [yashgandhi.app/guides](https://yashgandhi.app/guides/). `index.html` only opens the matching new guide for each old link; the table of old and new places is at its top.
+
+To bring the old page back: `node build.mjs` writes the full page over `index.html`. So don’t run it by accident. What follows describes the old page.
+
 A free guide to 14 things full-stack job ads ask for: JavaScript, React, Redux, PHP, Node.js, Express, TypeScript, MongoDB, SQL, AWS S3, Docker, CI/CD on AWS, payment gateways and Redis.
 
 **Use it here: https://yashgandhi.app/full-stack-field-guide/**
